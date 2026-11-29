@@ -1,0 +1,122 @@
+#
+# Sistema Base & OpenRC
+#
+lsb-release
+base
+openrc
+elogind
+elogind-openrc
+dbus-openrc
+udev
+sudo
+bash
+dash
+nano
+micro
+pv
+tree
+7zip
+rsync
+dosfstools
+e2fsprogs
+btrfs-progs
+xfsprogs
+squashfs-tools
+limine
+chwd
+artix-keyring
+artix-mirrorlist
+archlinux-keyring
+archlinux-mirrorlist
+lsd-keyring
+chaotic-keyring
+lsd-mirrorlist
+
+#
+# Kernels & Firmware Padrão
+#
+linux
+linux-lts
+linux-firmware
+intel-ucode
+amd-ucode
+mkinitcpio
+mkinitcpio-archiso
+
+#
+# Rede, Bluetooth & Relógio
+#
+networkmanager
+networkmanager-openrc
+bluez
+bluez-utils
+bluez-openrc
+chrony
+chrony-openrc
+
+#
+# COSMIC Desktop Environment
+#
+cosmic
+cosmic-greeter-openrc
+power-profiles-daemon
+power-profiles-daemon-openrc
+dconf
+
+#
+# Vídeo, Aceleração Gráfica & Áudio
+#
+# Drivers open-source (Mesa stack)
+mesa
+lib32-mesa
+vulkan-icd-loader
+lib32-vulkan-icd-loader
+
+# Intel
+vulkan-intel
+lib32-vulkan-intel
+xf86-video-intel
+intel-media-driver
+libva-intel-driver
+linux-firmware-intel
+
+# AMD
+vulkan-radeon
+lib32-vulkan-radeon
+xf86-video-amdgpu
+linux-firmware-amdgpu
+
+# NVIDIA (open-source nouveau)
+nouveau-fw
+vulkan-nouveau
+linux-firmware-nvidia
+
+# OpenCL / VA-API / Video accel
+opencl-mesa
+lib32-opencl-mesa
+libva-mesa-driver
+libva-utils
+libva-intel-driver
+gst-plugin-va
+
+# Áudio
+pipewire
+wireplumber
+pipewire-pulse
+pipewire-alsa
+
+#
+# Live System OpenRC
+#
+artix-live-openrc
+
+#
+# Virtual Machine Guest Additions & Drivers
+#
+virtualbox-guest-utils
+open-vm-tools
+qemu-guest-agent
+qemu-guest-agent-openrc
+spice-vdagent
+xf86-video-qxl
+vulkan-virtio

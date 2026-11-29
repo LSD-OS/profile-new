@@ -1,0 +1,28 @@
+# Container de compilação da ISO do LSD_OS
+FROM archlinux:base-20260823.0.578598
+
+RUN pacman -Sy --noconfirm \
+        arch-install-scripts \
+        squashfs-tools \
+        xorriso \
+        dosfstools \
+        e2fsprogs \
+        erofs-utils \
+        mtools \
+        libisoburn \
+        limine \
+        git \
+        pv && \
+    rm -rf /var/cache/pacman/pkg/*
+
+# Inicializa o keyring do builder e importa a chave pública do LSD_OS
+COPY lsd.key /tmp/lsd.key
+RUN pacman-key --init && \
+    pacman-key --populate archlinux && \
+    pacman-key --add /tmp/lsd.key && \
+    pacman-key --lsign-key ACED28D796B1606F89CCB0C71BE789704B4B4D36 && \
+    rm -f /tmp/lsd.key
+
+WORKDIR /build
+
+ENTRYPOINT ["/bin/bash"]

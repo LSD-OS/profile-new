@@ -1,0 +1,10 @@
+[terminal]
+vt = 1
+
+[default_session]
+command = "cosmic-greeter"
+user = "greeter"
+
+[initial_session]
+command = "/usr/bin/start-cosmic"
+user = "liveuser"
