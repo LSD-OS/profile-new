@@ -30,52 +30,57 @@ enable_openrc_services() {
 
 echo "==> Inicializando keyring do pacman..."
 rm -rf /etc/pacman.d/gnupg
-pacman-key --init
-pacman-key --populate archlinux artix chaotic 2>/dev/null || pacman-key --populate archlinux artix
+rc-update del pacman-init default 2>/dev/null || rm -f /etc/runlevels/default/pacman-init || true
+rc-update del gnupg-mount default 2>/dev/null || rm -f /etc/runlevels/default/gnupg-mount || true
+rm -f /etc/init.d/pacman-init /etc/init.d/gnupg-mount
+pacman-key --init && pacman-key --populate lsd archlinux artix chaotic
 
-# Import LSD-OS repo key explicitly (lsd-keyring package provides it)
-if [ -f /usr/share/pacman/keyrings/lsd.gpg ]; then
-    pacman-key --add /usr/share/pacman/keyrings/lsd.gpg
-    pacman-key --lsign-key "ACED28D796B1606F89CCB0C71BE789704B4B4D36" 2>/dev/null || true
-fi
-
-echo "==> Configurando dash como /bin/sh..."
-rm -f /bin/sh
-ln -sfv /bin/dash /bin/sh
-
-echo "==> Gerando machine-id válido (32 hex chars)..."
-rm -f /etc/machine-id
-# Generate 32 hex chars using /dev/urandom (no systemd dependency)
-cat /proc/sys/kernel/random/uuid | tr -d '-' > /etc/machine-id
-# Ensure it's exactly 32 hex chars
-if [[ -f /etc/machine-id ]]; then
-    MACHINE_ID=$(cat /etc/machine-id)
-    if [[ ${#MACHINE_ID} -ne 32 ]] || [[ ! "$MACHINE_ID" =~ ^[a-f0-9]{32}$ ]]; then
-        echo "Regenerating machine-id..."
-        cat /proc/sys/kernel/random/uuid | tr -d '-' > /etc/machine-id
-    fi
-fi
+echo "==> Gerando machine-id..."
+rm -f /etc/machine-id && /usr/bin/machine-id-setup --force
 
 echo "==> Configurando /etc/lsb-release personalizado..."
 	cat > /etc/lsb-release << 'LSB_EOF'
 DISTRIB_ID=LSD_OS
 DISTRIB_RELEASE=rolling
-DISTRIB_DESCRIPTION="LSD_OS! (COSMIC)"
+DISTRIB_DESCRIPTION="LSD_OS!"
 LSB_EOF
 
 echo "==> Habilitando serviços essenciais do OpenRC..."
-enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cosmic-greeter cosmic-greeter-daemon power-profiles-daemon
+enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cosmic-greeter cosmic-greeter-daemon power-profiles-daemon machine-id-setup
 
-echo "==> Desabilitando agetty na tty1 para evitar disputa com o cosmic-greeter (greetd)..."
+echo "==> Desabilitando agetty na tty1 para evitar disputa com o cosmic-greeter..."
 rc-update del agetty.tty1 default 2>/dev/null || rm -f /etc/runlevels/default/agetty.tty1 /etc/runlevels/boot/agetty.tty1 2>/dev/null || true
 
-echo "==> Configurando grupos do usuário liveuser..."
+echo "==> Desativando cosmic-initial-setup..."
+rm -f /etc/xdg/autostart/com.system76.CosmicInitialSetup.desktop
+cat << 'INIT_SETUP_EOF' > /etc/xdg/autostart/com.system76.CosmicInitialSetup.desktop
+[Desktop Entry]
+Type=Application
+Name=COSMIC Initial Setup
+Exec=true
+Hidden=true
+NoDisplay=true
+OnlyShowIn=COSMIC
+INIT_SETUP_EOF
+
+echo "==> Configurando grupos do usuário liveuser e cosmic-greeter..."
 for grp in users adm lp power video network storage wheel audio realtime sys optical scanner rfkill uucp; do
     getent group "$grp" >/dev/null 2>&1 && gpasswd -a liveuser "$grp" 2>/dev/null || true
 done
-mkdir -p /home/liveuser
-chown -R liveuser:liveuser /home/liveuser
+for grp in video input seat; do
+    getent group "$grp" >/dev/null 2>&1 && gpasswd -a cosmic-greeter "$grp" 2>/dev/null || true
+done
 
+mkdir -p /home/liveuser
+echo "==> Configurando Flathub (--user) e baixando catálogo AppStream para liveuser e /etc/skel..."
+if command -v flatpak >/dev/null 2>&1; then
+    env -u XDG_DATA_HOME -u XDG_CONFIG_HOME -u XDG_CACHE_HOME HOME=/home/liveuser flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+    env -u XDG_DATA_HOME -u XDG_CONFIG_HOME -u XDG_CACHE_HOME HOME=/home/liveuser flatpak update --user --appstream -y || echo "Aviso: Não foi possível baixar o AppStream do Flathub durante o build."
+    mkdir -p /etc/skel/.local/share
+    rm -rf /etc/skel/.local/share/flatpak
+    cp -a /home/liveuser/.local/share/flatpak /etc/skel/.local/share/flatpak 2>/dev/null || true
+fi
+chown -R liveuser:liveuser /home/liveuser
 echo "==> Chroot pós-configuração concluído com sucesso."
 EOF
 )"

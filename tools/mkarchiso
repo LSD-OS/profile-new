@@ -58,7 +58,8 @@ readonly -A uefi_arch=(
 
 script_path="$( cd -P "$( dirname "$(readlink -f "$0")" )" && pwd )"
 # executed inside _mkairootfs_sfs right before squashfs
-RUN_BEFORE_SQUASHFS="$script_path/run_before_squashfs.sh"
+# Favor run_before_squashfs.sh from the current profile directory if present
+RUN_BEFORE_SQUASHFS=""
 
 # Show an INFO message
 # $1: message string
@@ -186,7 +187,20 @@ _cleanup_pacstrap_dir() {
 # $@: options to pass to mksquashfs
 _run_mksquashfs() {
 
-    "$RUN_BEFORE_SQUASHFS" "${pacstrap_dir}"
+    local runner=""
+    if [[ -n "${profile}" && -f "${profile}/run_before_squashfs.sh" ]]; then
+        runner="${profile}/run_before_squashfs.sh"
+    elif [[ -f "${RUN_BEFORE_SQUASHFS}" ]]; then
+        runner="${RUN_BEFORE_SQUASHFS}"
+    elif [[ -f "$script_path/run_before_squashfs.sh" ]]; then
+        runner="$script_path/run_before_squashfs.sh"
+    fi
+
+    if [[ -n "${runner}" ]]; then
+        _msg_info "Executing run_before_squashfs script: ${runner}..."
+        chmod +x "${runner}" 2>/dev/null || true
+        "${runner}" "${pacstrap_dir}"
+    fi
 
     local mksquashfs_options=() image_path="${isofs_dir}/${install_dir}/${arch}/airootfs.sfs"
     rm -f -- "${image_path}"

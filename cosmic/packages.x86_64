@@ -31,6 +31,7 @@ archlinux-mirrorlist
 lsd-keyring
 chaotic-keyring
 lsd-mirrorlist
+lsd-machine-id-setup
 
 #
 # Kernels & Firmware Padrão
@@ -62,6 +63,11 @@ cosmic-greeter-openrc
 power-profiles-daemon
 power-profiles-daemon-openrc
 dconf
+
+#
+# Aplicativos do UserSpace
+#
+firefox
 
 #
 # Vídeo, Aceleração Gráfica & Áudio
@@ -106,9 +112,15 @@ pipewire-pulse
 pipewire-alsa
 
 #
-# Live System OpenRC
+# Live System OpenRC & Instalador Calamares
 #
 artix-live-openrc
+calamares
+calamares-extensions
+qt6-wayland
+xcb-util-cursor
+lsd-calamares-config
+
 
 #
 # Virtual Machine Guest Additions & Drivers

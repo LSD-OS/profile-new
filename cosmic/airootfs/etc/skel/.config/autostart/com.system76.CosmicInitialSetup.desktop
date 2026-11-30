@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=COSMIC Initial Setup
+Exec=true
+Hidden=true
+NoDisplay=true
+OnlyShowIn=COSMIC
