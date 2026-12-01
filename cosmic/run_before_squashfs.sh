@@ -33,10 +33,25 @@ rm -rf /etc/pacman.d/gnupg
 rc-update del pacman-init default 2>/dev/null || rm -f /etc/runlevels/default/pacman-init || true
 rc-update del gnupg-mount default 2>/dev/null || rm -f /etc/runlevels/default/gnupg-mount || true
 rm -f /etc/init.d/pacman-init /etc/init.d/gnupg-mount
-pacman-key --init && pacman-key --populate lsd archlinux artix chaotic
+pacman-key --init && pacman-key --populate lsd archlinux artix chaotic cachyos
 
 echo "==> Gerando machine-id..."
-rm -f /etc/machine-id && /usr/bin/machine-id-setup --force
+rm -f /etc/machine-id && dbus-uuidgen --ensure=/etc/machine-id
+
+echo "==> Gerando locales UTF-8 na LiveISO para troca de idioma ao vivo..."
+if [ -f /etc/locale.gen ]; then
+    for loc in \
+        en_US.UTF-8 en_GB.UTF-8 \
+        pt_BR.UTF-8 pt_PT.UTF-8 \
+        es_ES.UTF-8 es_MX.UTF-8 \
+        fr_FR.UTF-8 de_DE.UTF-8 it_IT.UTF-8 \
+        ja_JP.UTF-8 ko_KR.UTF-8 ru_RU.UTF-8 \
+        zh_CN.UTF-8 zh_TW.UTF-8 \
+        pl_PL.UTF-8 nl_NL.UTF-8 tr_TR.UTF-8 uk_UA.UTF-8; do
+        sed -i -E "s/^#[[:space:]]*(${loc}[[:space:]]+UTF-8)/\1/" /etc/locale.gen
+    done
+    locale-gen
+fi
 
 echo "==> Configurando /etc/lsb-release personalizado..."
 	cat > /etc/lsb-release << 'LSB_EOF'
@@ -46,7 +61,17 @@ DISTRIB_DESCRIPTION="LSD_OS!"
 LSB_EOF
 
 echo "==> Habilitando serviços essenciais do OpenRC..."
-enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cosmic-greeter cosmic-greeter-daemon power-profiles-daemon machine-id-setup
+enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cronie metalog zramen earlyoom ananicy-cpp cosmic-greeter cosmic-greeter-daemon power-profiles-daemon lsd-vm-tune
+
+echo "==> Configurando rotação enxuta no metalog..."
+if [ -f /etc/metalog.conf ]; then
+    sed -i 's/^#\?maxsize\s*=.*/maxsize = 1048576/' /etc/metalog.conf
+    sed -i 's/^#\?maxfiles\s*=.*/maxfiles = 3/' /etc/metalog.conf
+fi
+
+echo "==> Configurando rc_parallel no OpenRC e MAKEFLAGS no makepkg.conf..."
+sed -i 's/^#\?rc_parallel=.*/rc_parallel="YES"/' /etc/rc.conf
+sed -i 's/^#\?MAKEFLAGS=.*/MAKEFLAGS="-j$(nproc)"/' /etc/makepkg.conf
 
 echo "==> Desabilitando agetty na tty1 para evitar disputa com o cosmic-greeter..."
 rc-update del agetty.tty1 default 2>/dev/null || rm -f /etc/runlevels/default/agetty.tty1 /etc/runlevels/boot/agetty.tty1 2>/dev/null || true
@@ -72,6 +97,8 @@ for grp in video input seat; do
 done
 
 mkdir -p /home/liveuser
+cp -f /etc/skel/.zshrc /home/liveuser/.zshrc 2>/dev/null || true
+cp -f /etc/skel/.p10k.zsh /home/liveuser/.p10k.zsh 2>/dev/null || true
 echo "==> Configurando Flathub (--user) e baixando catálogo AppStream para liveuser e /etc/skel..."
 if command -v flatpak >/dev/null 2>&1; then
     env -u XDG_DATA_HOME -u XDG_CONFIG_HOME -u XDG_CACHE_HOME HOME=/home/liveuser flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
