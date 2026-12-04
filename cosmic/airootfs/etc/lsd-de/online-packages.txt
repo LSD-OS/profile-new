@@ -1,0 +1,3 @@
+# Pacotes específicos da Desktop Environment instalados/atualizados SOMENTE no modo online.
+# Um pacote por linha; linhas vazias e comentários (#) são ignorados.
+# No modo offline, o sistema instalado já recebe os pacotes presentes na LiveISO via unpackfs.
