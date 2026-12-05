@@ -106,6 +106,15 @@ done
 mkdir -p /home/liveuser/.config
 cp -f /etc/skel/.zshrc /home/liveuser/.zshrc 2>/dev/null || true
 cp -f /etc/skel/.p10k.zsh /home/liveuser/.p10k.zsh 2>/dev/null || true
+if [ -f /etc/skel/.config/cosmic/com.system76.CosmicBackground/v1/all ]; then
+    for bgdir in \
+        /usr/share/cosmic/com.system76.CosmicBackground/v1 \
+        /usr/share/cosmic/com.system76.CosmicBackground.Dark/v1 \
+        /usr/share/cosmic/com.system76.CosmicBackground.Light/v1; do
+        mkdir -p "$bgdir"
+        cp -f /etc/skel/.config/cosmic/com.system76.CosmicBackground/v1/all "${bgdir}/all"
+    done
+fi
 if [ -d /etc/skel/.config/cosmic ]; then
     cp -a /etc/skel/.config/cosmic /home/liveuser/.config/ 2>/dev/null || true
 fi
