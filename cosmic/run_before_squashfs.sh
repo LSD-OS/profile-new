@@ -33,7 +33,7 @@ rm -rf /etc/pacman.d/gnupg
 rc-update del pacman-init default 2>/dev/null || rm -f /etc/runlevels/default/pacman-init || true
 rc-update del gnupg-mount default 2>/dev/null || rm -f /etc/runlevels/default/gnupg-mount || true
 rm -f /etc/init.d/pacman-init /etc/init.d/gnupg-mount
-pacman-key --init && pacman-key --populate lsd archlinux artix chaotic cachyos
+pacman-key --init && pacman-key --populate lsd archlinux artix chaotic
 
 echo "==> Gerando machine-id..."
 rm -f /etc/machine-id && dbus-uuidgen --ensure=/etc/machine-id
@@ -53,12 +53,19 @@ if [ -f /etc/locale.gen ]; then
     locale-gen
 fi
 
-echo "==> Configurando /etc/lsb-release personalizado..."
+echo "==> Configurando /etc/lsb-release e /usr/lib/os-release personalizados..."
 	cat > /etc/lsb-release << 'LSB_EOF'
 DISTRIB_ID=LSD_OS
 DISTRIB_RELEASE=rolling
 DISTRIB_DESCRIPTION="LSD_OS!"
 LSB_EOF
+if [ -f /etc/os-release ]; then
+    cp -f /etc/os-release /usr/lib/os-release
+fi
+rm -f /etc/artix-release
+
+echo "==> Removendo atalhos padrão do Calamares Artix (mantendo apenas o do LSD_OS)..."
+rm -f /usr/share/applications/calamares.desktop /usr/share/applications/calamares-config-switcher.desktop
 
 echo "==> Habilitando serviços essenciais do OpenRC..."
 enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cronie metalog zramen earlyoom ananicy-cpp cosmic-greeter cosmic-greeter-daemon power-profiles-daemon lsd-vm-tune
