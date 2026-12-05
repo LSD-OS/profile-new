@@ -103,9 +103,12 @@ for grp in video input seat; do
     getent group "$grp" >/dev/null 2>&1 && gpasswd -a cosmic-greeter "$grp" 2>/dev/null || true
 done
 
-mkdir -p /home/liveuser
+mkdir -p /home/liveuser/.config
 cp -f /etc/skel/.zshrc /home/liveuser/.zshrc 2>/dev/null || true
 cp -f /etc/skel/.p10k.zsh /home/liveuser/.p10k.zsh 2>/dev/null || true
+if [ -d /etc/skel/.config/cosmic ]; then
+    cp -a /etc/skel/.config/cosmic /home/liveuser/.config/ 2>/dev/null || true
+fi
 echo "==> Configurando Flathub (--user) e baixando catálogo AppStream para liveuser e /etc/skel..."
 if command -v flatpak >/dev/null 2>&1; then
     env -u XDG_DATA_HOME -u XDG_CONFIG_HOME -u XDG_CACHE_HOME HOME=/home/liveuser flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
