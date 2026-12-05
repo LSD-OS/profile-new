@@ -94,6 +94,7 @@ chrony-openrc
 cosmic
 cosmic-monitor
 cosmic-greeter-openrc
+lsd-wallpapers
 power-profiles-daemon
 power-profiles-daemon-openrc
 dconf
@@ -156,6 +157,7 @@ calamares-extensions
 qt6-wayland
 xcb-util-cursor
 lsd-calamares-config
+lsd-wallpapers
 
 
 #
