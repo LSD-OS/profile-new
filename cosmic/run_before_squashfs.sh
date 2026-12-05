@@ -68,7 +68,7 @@ echo "==> Removendo atalhos padrão do Calamares Artix (mantendo apenas o do LSD
 rm -f /usr/share/applications/calamares.desktop /usr/share/applications/calamares-config-switcher.desktop
 
 echo "==> Habilitando serviços essenciais do OpenRC..."
-enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cronie metalog zramen earlyoom ananicy-cpp cosmic-greeter cosmic-greeter-daemon power-profiles-daemon lsd-vm-tune
+enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cronie metalog zramen earlyoom ananicy-cpp scx_loader cosmic-greeter cosmic-greeter-daemon power-profiles-daemon lsd-vm-tune
 
 echo "==> Configurando rotação enxuta no metalog..."
 if [ -f /etc/metalog.conf ]; then

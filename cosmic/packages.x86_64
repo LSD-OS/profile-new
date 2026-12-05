@@ -26,6 +26,8 @@ earlyoom-openrc
 ananicy-cpp
 ananicy-cpp-openrc
 cachyos-ananicy-rules-git
+scx-manager
+scx-tools-openrc
 pacman-contrib
 cronie
 cronie-openrc
@@ -90,6 +92,7 @@ chrony-openrc
 # COSMIC Desktop Environment
 #
 cosmic
+cosmic-monitor
 cosmic-greeter-openrc
 power-profiles-daemon
 power-profiles-daemon-openrc
