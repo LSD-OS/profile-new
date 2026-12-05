@@ -59,8 +59,6 @@ archlinux-keyring
 archlinux-mirrorlist
 chaotic-mirrorlist
 chaotic-keyring
-cachyos-keyring
-cachyos-mirrorlist
 lsd-keyring
 lsd-mirrorlist
 
@@ -98,10 +96,12 @@ power-profiles-daemon-openrc
 dconf
 
 #
-# Aplicativos do Userspace
+# Aplicativos do Userspace & Fontes
 #
 firefox
 fastfetch
+noto-fonts-cjk
+noto-fonts-emoji
 
 #
 # Vídeo, Aceleração Gráfica & Áudio
