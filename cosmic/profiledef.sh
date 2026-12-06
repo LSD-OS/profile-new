@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 
 iso_name="LSD_OS"
-iso_label="COSMIC_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
+iso_label="LSD_OS_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
 iso_publisher="LSD-OS"
 iso_application="LSD-OS"
-iso_version="TEST"
-#iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
+iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
 install_dir="lsd"
 buildmodes=('iso')
 bootmodes=('uefi.limine')
