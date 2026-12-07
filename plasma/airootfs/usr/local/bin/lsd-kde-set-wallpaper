@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Aplica o wallpaper padrão do LSD_OS no KDE Plasma apenas no primeiro login.
+set -u
+
+WALLPAPER="/usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.jpg"
+STAMP_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/lsd-kde-wallpaper-applied"
+
+[ -f "$STAMP_FILE" ] && exit 0
+[ -f "$WALLPAPER" ] || exit 0
+command -v plasma-apply-wallpaperimage >/dev/null 2>&1 || exit 0
+
+# Aguarda o plasmashell ficar disponível no D-Bus e aplica o wallpaper (até ~20s)
+for _ in $(seq 1 20); do
+    if plasma-apply-wallpaperimage "$WALLPAPER" >/dev/null 2>&1; then
+        mkdir -p "$(dirname "$STAMP_FILE")"
+        touch "$STAMP_FILE"
+        exit 0
+    fi
+    sleep 1
+done
+
+exit 0

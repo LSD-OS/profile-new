@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=LSD_OS KDE Plasma Default Wallpaper
+Comment=Applies the default LSD_OS wallpaper on first login
+Exec=/usr/local/bin/lsd-kde-set-wallpaper
+Terminal=false
+NoDisplay=true
+OnlyShowIn=KDE;

@@ -1,0 +1,5 @@
+[General]
+Name=LSD_OS!
+Variant=KDE Plasma
+LogoPath=/usr/share/pixmaps/lsd-logo.png
+Website=https://github.com/LSD-OS
