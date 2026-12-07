@@ -1,6 +1,6 @@
 # Profiles experimentais
 
-Os profiles presentes aqui são de carater experimental. Estão operacionais no ambiente liveiso, porém a sua instalação não foi testada.
+Os profiles presentes aqui são de caráter experimental. Estão operacionais no ambiente liveiso, porém a sua instalação não foi testada.
 
 Profiles experimentais disponíveis:
 ```bash
