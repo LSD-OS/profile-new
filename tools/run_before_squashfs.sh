@@ -33,7 +33,7 @@ rm -rf /etc/pacman.d/gnupg
 enable_openrc_services pacman-init
 
 echo "==> Gerando machine-id..."
-rm -f /etc/machine-id && /usr/bin/machine-id-setup --force
+rm -f /etc/machine-id && dbus-uuidgen --ensure=/etc/machine-id
 
 echo "==> Configurando /etc/lsb-release personalizado..."
 	cat > /etc/lsb-release << 'LSB_EOF'
@@ -43,7 +43,7 @@ DISTRIB_DESCRIPTION="LSD_OS!"
 LSB_EOF
 
 echo "==> Habilitando serviços essenciais do OpenRC..."
-enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cosmic-greeter cosmic-greeter-daemon power-profiles-daemon machine-id-setup
+enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cosmic-greeter cosmic-greeter-daemon power-profiles-daemon
 
 echo "==> Desabilitando agetty na tty1 para evitar disputa com o cosmic-greeter..."
 rc-update del agetty.tty1 default 2>/dev/null || rm -f /etc/runlevels/default/agetty.tty1 /etc/runlevels/boot/agetty.tty1 2>/dev/null || true
