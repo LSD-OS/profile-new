@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Aplica o wallpaper padrão do LSD_OS em todos os monitores ativos do XFCE apenas no primeiro login.
+set -u
+
+WALLPAPER="/usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.jpg"
+STAMP_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/lsd-xfce-wallpaper-applied"
+
+[ -f "$STAMP_FILE" ] && exit 0
+[ -f "$WALLPAPER" ] || exit 0
+command -v xfconf-query >/dev/null 2>&1 || exit 0
+
+# Aguarda o xfdesktop/xfconfd inicializar propriedades de tela (até ~5s)
+for _ in 1 2 3 4 5; do
+    if xfconf-query -c xfce4-desktop -l >/dev/null 2>&1; then
+        break
+    fi
+    sleep 1
+done
+
+# 1. Atualiza quaisquer propriedades last-image já registradas pelo xfdesktop
+while IFS= read -r prop; do
+    [ -n "$prop" ] || continue
+    xfconf-query -c xfce4-desktop -p "$prop" -s "$WALLPAPER" 2>/dev/null || true
+    style_prop="${prop%/last-image}/image-style"
+    xfconf-query -c xfce4-desktop -p "$style_prop" -n -t int -s 5 2>/dev/null || \
+        xfconf-query -c xfce4-desktop -p "$style_prop" -s 5 2>/dev/null || true
+done < <(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$' || true)
+
+# 2. Garante também para todos os monitores atualmente reportados pelo xrandr
+if command -v xrandr >/dev/null 2>&1; then
+    while IFS= read -r mon; do
+        [ -n "$mon" ] || continue
+        for ws in workspace0 workspace1 workspace2 workspace3; do
+            base="/backdrop/screen0/monitor${mon}/${ws}"
+            xfconf-query -c xfce4-desktop -p "${base}/last-image" -n -t string -s "$WALLPAPER" 2>/dev/null || \
+                xfconf-query -c xfce4-desktop -p "${base}/last-image" -s "$WALLPAPER" 2>/dev/null || true
+            xfconf-query -c xfce4-desktop -p "${base}/image-style" -n -t int -s 5 2>/dev/null || \
+                xfconf-query -c xfce4-desktop -p "${base}/image-style" -s 5 2>/dev/null || true
+            xfconf-query -c xfce4-desktop -p "${base}/color-style" -n -t int -s 0 2>/dev/null || \
+                xfconf-query -c xfce4-desktop -p "${base}/color-style" -s 0 2>/dev/null || true
+        done
+    done < <(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}' || true)
+fi
+
+mkdir -p "$(dirname "$STAMP_FILE")"
+touch "$STAMP_FILE"
+exit 0

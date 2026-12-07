@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=LSD_OS XFCE Default Wallpaper
+Comment=Applies the default LSD_OS wallpaper on first login
+Exec=/usr/local/bin/lsd-xfce-set-wallpaper
+Terminal=false
+NoDisplay=true
+OnlyShowIn=XFCE;

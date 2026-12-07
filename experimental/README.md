@@ -1,0 +1,10 @@
+# Profiles experimentais
+
+Os profiles presentes aqui são de carater experimental. Estão operacionais no ambiente liveiso, porém a sua instalação não foi testada.
+
+Profiles experimentais disponíveis:
+```bash
+profile-new/experimental/
+├── budgie
+└── xfce
+```
