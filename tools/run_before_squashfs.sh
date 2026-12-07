@@ -43,7 +43,7 @@ DISTRIB_DESCRIPTION="LSD_OS!"
 LSB_EOF
 
 echo "==> Habilitando serviços essenciais do OpenRC..."
-enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cosmic-greeter cosmic-greeter-daemon power-profiles-daemon
+enable_openrc_services dbus NetworkManager bluetoothd chrony cosmic-greeter cosmic-greeter-daemon power-profiles-daemon
 
 echo "==> Desabilitando agetty na tty1 para evitar disputa com o cosmic-greeter..."
 rc-update del agetty.tty1 default 2>/dev/null || rm -f /etc/runlevels/default/agetty.tty1 /etc/runlevels/boot/agetty.tty1 2>/dev/null || true

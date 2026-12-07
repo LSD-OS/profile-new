@@ -1,0 +1,11 @@
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.jpg'
+picture-options='zoom'
+
+[org.gnome.desktop.screensaver]
+picture-uri='file:///usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.jpg'
+picture-options='zoom'
+
+[org.gnome.desktop.default-applications.terminal]
+exec='xfce4-terminal'

@@ -14,14 +14,15 @@ plugins=(git fzf extract)
 source "$ZSH/oh-my-zsh.sh"
 
 # History & environment
-export HISTCONTROL=ignoreboth
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_SPACE
 export HISTORY_IGNORE="(\&|[bf]g|c|clear|history|exit|q|pwd|* --help)"
 export FZF_BASE=/usr/share/fzf
 
 # Modern CLI direct replacements
-alias cat="bat"
-alias top="btop"
-alias df="duf"
+command -v bat >/dev/null 2>&1 && alias cat="bat"
+command -v btop >/dev/null 2>&1 && alias top="btop"
+command -v duf >/dev/null 2>&1 && alias df="duf"
 if command -v zoxide >/dev/null 2>&1; then
   eval "$(zoxide init zsh)"
   alias cd="z"
@@ -43,4 +44,14 @@ alias cleanup='sudo pacman -Rsn $(pacman -Qtdq)'
 [[ -f /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh ]] && source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+if [[ -f ~/.p10k.zsh ]]; then
+  source ~/.p10k.zsh
+elif [[ -f /usr/share/zsh-theme-powerlevel10k/config/p10k-lean.zsh ]]; then
+  source /usr/share/zsh-theme-powerlevel10k/config/p10k-lean.zsh
+  typeset -g POWERLEVEL9K_CONFIG_FILE=~/.p10k.zsh
+  typeset -g POWERLEVEL9K_MODE=nerdfont-v3
+  typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=false
+  typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=always
+  typeset -g POWERLEVEL9K_INSTANT_PROMPT=verbose
+  (( ! $+functions[p10k] )) || p10k reload
+fi

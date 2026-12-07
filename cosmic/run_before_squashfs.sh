@@ -65,7 +65,7 @@ echo "==> Removendo atalhos padrão do Calamares Artix (mantendo apenas o do LSD
 rm -f /usr/share/applications/calamares.desktop /usr/share/applications/calamares-config-switcher.desktop
 
 echo "==> Habilitando serviços essenciais do OpenRC..."
-enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cronie metalog zramen earlyoom ananicy-cpp scx_loader cosmic-greeter cosmic-greeter-daemon power-profiles-daemon
+enable_openrc_services dbus NetworkManager bluetoothd chrony cronie metalog zramen earlyoom ananicy-cpp scx_loader cosmic-greeter cosmic-greeter-daemon power-profiles-daemon
 
 echo "==> Configurando rotação enxuta no metalog..."
 if [ -f /etc/metalog.conf ]; then
@@ -102,7 +102,6 @@ done
 
 mkdir -p /home/liveuser/.config
 cp -f /etc/skel/.zshrc /home/liveuser/.zshrc 2>/dev/null || true
-cp -f /etc/skel/.p10k.zsh /home/liveuser/.p10k.zsh 2>/dev/null || true
 if [ -f /etc/skel/.config/cosmic/com.system76.CosmicBackground/v1/all ]; then
     for bgdir in \
         /usr/share/cosmic/com.system76.CosmicBackground/v1 \
@@ -115,13 +114,10 @@ fi
 if [ -d /etc/skel/.config/cosmic ]; then
     cp -a /etc/skel/.config/cosmic /home/liveuser/.config/ 2>/dev/null || true
 fi
-echo "==> Configurando Flathub (--user) e baixando catálogo AppStream para liveuser e /etc/skel..."
+echo "==> Configurando Flathub (--system) e baixando catálogo AppStream..."
 if command -v flatpak >/dev/null 2>&1; then
-    env -u XDG_DATA_HOME -u XDG_CONFIG_HOME -u XDG_CACHE_HOME HOME=/home/liveuser flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
-    env -u XDG_DATA_HOME -u XDG_CONFIG_HOME -u XDG_CACHE_HOME HOME=/home/liveuser flatpak update --user --appstream -y || echo "Aviso: Não foi possível baixar o AppStream do Flathub durante o build."
-    mkdir -p /etc/skel/.local/share
-    rm -rf /etc/skel/.local/share/flatpak
-    cp -a /home/liveuser/.local/share/flatpak /etc/skel/.local/share/flatpak 2>/dev/null || true
+    flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+    flatpak update --system --appstream -y || echo "Aviso: Não foi possível baixar o AppStream do Flathub durante o build."
 fi
 chown -R liveuser:liveuser /home/liveuser
 echo "==> Chroot pós-configuração concluído com sucesso."
