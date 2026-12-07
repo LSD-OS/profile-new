@@ -28,12 +28,9 @@ enable_openrc_services() {
     done
 }
 
-echo "==> Inicializando keyring do pacman..."
+echo "==> Limpando keyring do pacman para geração única no boot live/instalação..."
 rm -rf /etc/pacman.d/gnupg
-rc-update del pacman-init default 2>/dev/null || rm -f /etc/runlevels/default/pacman-init || true
-rc-update del gnupg-mount default 2>/dev/null || rm -f /etc/runlevels/default/gnupg-mount || true
-rm -f /etc/init.d/pacman-init /etc/init.d/gnupg-mount
-pacman-key --init && pacman-key --populate lsd archlinux artix chaotic
+enable_openrc_services pacman-init
 
 echo "==> Gerando machine-id..."
 rm -f /etc/machine-id && dbus-uuidgen --ensure=/etc/machine-id
