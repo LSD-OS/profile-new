@@ -70,7 +70,7 @@ if [ -f /usr/bin/lsd-finalize-install ]; then
 fi
 
 echo "==> Habilitando serviços essenciais do OpenRC..."
-enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cronie metalog zramen earlyoom ananicy-cpp scx_loader sddm power-profiles-daemon lsd-vm-tune
+enable_openrc_services dbus elogind NetworkManager bluetooth bluetoothd chrony cronie metalog zramen earlyoom ananicy-cpp scx_loader sddm power-profiles-daemon
 
 echo "==> Configurando rotação enxuta no metalog..."
 if [ -f /etc/metalog.conf ]; then
