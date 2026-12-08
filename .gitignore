@@ -1,0 +1,22 @@
+# mkarchiso build & output artifacts
+work/
+out/
+*.iso
+*.iso.sha256
+*.iso.sha512
+*.iso.sig
+*.log
+
+# Nested binary repository clone if present locally
+repository/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Editor / OS temp files
+.DS_Store
+*~
+*.swp
+*.swo
