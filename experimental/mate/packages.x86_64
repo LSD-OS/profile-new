@@ -12,8 +12,6 @@ sudo
 bash
 dash
 zsh
-oh-my-zsh-git
-zsh-theme-powerlevel10k-git
 zsh-syntax-highlighting
 zsh-autosuggestions
 zsh-history-substring-search
@@ -22,11 +20,6 @@ zramen
 zramen-openrc
 earlyoom
 earlyoom-openrc
-ananicy-cpp
-ananicy-cpp-openrc
-cachyos-ananicy-rules-git
-scx-manager
-scx-tools-openrc
 pacman-contrib
 cronie
 cronie-openrc
@@ -64,9 +57,8 @@ lsd-keyring
 lsd-mirrorlist
 
 #
-# Kernels & Firmware Padrão
+# Kernel & Firmware Padrão (kernel único LTS para dispositivos legados)
 #
-linux-cachyos
 linux-cachyos-lts
 linux-firmware
 intel-ucode
@@ -162,31 +154,21 @@ noto-fonts-emoji
 #
 # Drivers open-source (Mesa stack)
 mesa
-lib32-mesa
 vulkan-icd-loader
-lib32-vulkan-icd-loader
 
 # Intel
 vulkan-intel
-lib32-vulkan-intel
 intel-media-driver
 libva-intel-driver
-linux-firmware-intel
 
 # AMD
 vulkan-radeon
-lib32-vulkan-radeon
-linux-firmware-amdgpu
 
 # NVIDIA (open-source nouveau)
 nouveau-fw
 vulkan-nouveau
-linux-firmware-nvidia
 
-# OpenCL / VA-API / Video accel
-opencl-mesa
-lib32-opencl-mesa
-libva-mesa-driver
+# VA-API / Video accel
 libva-utils
 gst-plugin-va
 

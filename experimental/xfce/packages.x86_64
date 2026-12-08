@@ -169,22 +169,18 @@ vulkan-intel
 lib32-vulkan-intel
 intel-media-driver
 libva-intel-driver
-linux-firmware-intel
 
 # AMD
 vulkan-radeon
 lib32-vulkan-radeon
-linux-firmware-amdgpu
 
 # NVIDIA (open-source nouveau)
 nouveau-fw
 vulkan-nouveau
-linux-firmware-nvidia
 
 # OpenCL / VA-API / Video accel
 opencl-mesa
 lib32-opencl-mesa
-libva-mesa-driver
 libva-utils
 gst-plugin-va
 

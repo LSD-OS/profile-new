@@ -5,6 +5,6 @@ Os profiles presentes aqui são de caráter experimental. Estão operacionais no
 Profiles experimentais disponíveis:
 ```bash
 profile-new/experimental/
-├── budgie
+├── mate
 └── xfce
 ```

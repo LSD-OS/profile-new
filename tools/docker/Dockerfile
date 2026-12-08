@@ -1,7 +1,7 @@
 # Container de compilação da ISO do LSD_OS
-FROM archlinux:base-20260823.0.578598
+FROM archlinux:base
 
-RUN pacman -Sy --noconfirm \
+RUN pacman -Syu --noconfirm \
         arch-install-scripts \
         squashfs-tools \
         xorriso \

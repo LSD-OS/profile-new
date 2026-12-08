@@ -64,8 +64,13 @@ rm -f /etc/artix-release
 echo "==> Removendo atalhos padrão do Calamares Artix (mantendo apenas o do LSD_OS)..."
 rm -f /usr/share/applications/calamares.desktop /usr/share/applications/calamares-config-switcher.desktop
 
+# Perfil legado embarca apenas linux-cachyos-lts; remove entrada ausente do unpackfs do Calamares
+if [ -f /etc/calamares/modules/unpackfs.conf ] && [ ! -f /boot/vmlinuz-linux-cachyos ]; then
+    sed -i '/vmlinuz-linux-cachyos"$/,+2d' /etc/calamares/modules/unpackfs.conf
+fi
+
 echo "==> Habilitando serviços essenciais do OpenRC..."
-enable_openrc_services dbus NetworkManager bluetoothd chrony cronie metalog zramen earlyoom ananicy-cpp scx_loader lightdm power-profiles-daemon
+enable_openrc_services dbus NetworkManager bluetoothd chrony cronie metalog zramen earlyoom lightdm power-profiles-daemon
 
 echo "==> Configurando rotação enxuta no metalog..."
 if [ -f /etc/metalog.conf ]; then

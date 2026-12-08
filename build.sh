@@ -3,6 +3,6 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROFILE="${1:-kde-plasma}"
+PROFILE="${1:-plasma}"
 
 exec "${ROOT_DIR}/tools/docker/build.sh" "$PROFILE"

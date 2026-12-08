@@ -3,15 +3,15 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-PROFILE="${1:-kde-plasma}"
+PROFILE="${1:-plasma}"
 
 PROFILE_DIR="${REPO_ROOT}/${PROFILE}"
 
 if [ ! -d "${PROFILE_DIR}" ] || [ ! -f "${PROFILE_DIR}/profiledef.sh" ]; then
     echo "::error:: Perfil '${PROFILE}' não encontrado em ${PROFILE_DIR}"
     echo "Perfis disponíveis:"
-    for d in "${REPO_ROOT}"/*/; do
-        [ -f "${d}profiledef.sh" ] && basename "$d"
+    for d in "${REPO_ROOT}"/*/ "${REPO_ROOT}"/experimental/*/; do
+        [ -f "${d}profiledef.sh" ] && printf '%s\n' "${d#"${REPO_ROOT}/"}" | sed 's:/$::'
     done
     exit 1
 fi

@@ -93,6 +93,10 @@ chrony-openrc
 cosmic
 cosmic-monitor
 cosmic-greeter-openrc
+xdg-user-dirs
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+flatpak
 lsd-wallpapers
 power-profiles-daemon
 power-profiles-daemon-openrc
@@ -103,6 +107,7 @@ dconf
 #
 firefox
 fastfetch
+noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
 
@@ -120,22 +125,18 @@ vulkan-intel
 lib32-vulkan-intel
 intel-media-driver
 libva-intel-driver
-linux-firmware-intel
 
 # AMD
 vulkan-radeon
 lib32-vulkan-radeon
-linux-firmware-amdgpu
 
 # NVIDIA (open-source nouveau)
 nouveau-fw
 vulkan-nouveau
-linux-firmware-nvidia
 
 # OpenCL / VA-API / Video accel
 opencl-mesa
 lib32-opencl-mesa
-libva-mesa-driver
 libva-utils
 gst-plugin-va
 
@@ -156,7 +157,6 @@ calamares-extensions
 qt6-wayland
 xcb-util-cursor
 lsd-calamares-config
-lsd-wallpapers
 
 
 #
@@ -167,5 +167,4 @@ open-vm-tools
 qemu-guest-agent
 qemu-guest-agent-openrc
 spice-vdagent
-xf86-video-qxl
 vulkan-virtio
