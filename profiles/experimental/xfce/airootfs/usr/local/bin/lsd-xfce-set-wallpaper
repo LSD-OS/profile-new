@@ -9,21 +9,46 @@ STAMP_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/lsd-xfce-wallpaper-applied"
 [ -f "$WALLPAPER" ] || exit 0
 command -v xfconf-query >/dev/null 2>&1 || exit 0
 
-# Aguarda o xfdesktop/xfconfd inicializar propriedades de tela (até ~5s)
-for _ in 1 2 3 4 5; do
-    if xfconf-query -c xfce4-desktop -l >/dev/null 2>&1; then
+# Aguarda xfdesktop e xfconfd estarem ativos antes de aplicar (até ~10s)
+ready=0
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    if pgrep -u "${USER:-$(id -un)}" -x xfdesktop >/dev/null 2>&1 \
+        && xfconf-query -c xfce4-desktop -l >/dev/null 2>&1; then
+        ready=1
         break
     fi
     sleep 1
 done
 
+# Se xfdesktop/xfconfd ainda não estão prontos, sai sem criar o STAMP_FILE para tentar no próximo login
+[ "$ready" -eq 1 ] || exit 0
+
+set_prop() {
+    local prop="$1"
+    local type="$2"
+    local val="$3"
+    if xfconf-query -c xfce4-desktop -p "$prop" -n -t "$type" -s "$val" 2>/dev/null || \
+       xfconf-query -c xfce4-desktop -p "$prop" -s "$val" 2>/dev/null; then
+        return 0
+    fi
+    return 1
+}
+
+applied=0
+had_error=0
+
 # 1. Atualiza quaisquer propriedades last-image já registradas pelo xfdesktop
 while IFS= read -r prop; do
     [ -n "$prop" ] || continue
-    xfconf-query -c xfce4-desktop -p "$prop" -s "$WALLPAPER" 2>/dev/null || true
+    if set_prop "$prop" string "$WALLPAPER"; then
+        applied=$((applied + 1))
+    else
+        had_error=1
+    fi
     style_prop="${prop%/last-image}/image-style"
-    xfconf-query -c xfce4-desktop -p "$style_prop" -n -t int -s 5 2>/dev/null || \
-        xfconf-query -c xfce4-desktop -p "$style_prop" -s 5 2>/dev/null || true
+    if ! set_prop "$style_prop" int 5; then
+        had_error=1
+    fi
 done < <(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$' || true)
 
 # 2. Garante também para todos os monitores atualmente reportados pelo xrandr
@@ -32,16 +57,24 @@ if command -v xrandr >/dev/null 2>&1; then
         [ -n "$mon" ] || continue
         for ws in workspace0 workspace1 workspace2 workspace3; do
             base="/backdrop/screen0/monitor${mon}/${ws}"
-            xfconf-query -c xfce4-desktop -p "${base}/last-image" -n -t string -s "$WALLPAPER" 2>/dev/null || \
-                xfconf-query -c xfce4-desktop -p "${base}/last-image" -s "$WALLPAPER" 2>/dev/null || true
-            xfconf-query -c xfce4-desktop -p "${base}/image-style" -n -t int -s 5 2>/dev/null || \
-                xfconf-query -c xfce4-desktop -p "${base}/image-style" -s 5 2>/dev/null || true
-            xfconf-query -c xfce4-desktop -p "${base}/color-style" -n -t int -s 0 2>/dev/null || \
-                xfconf-query -c xfce4-desktop -p "${base}/color-style" -s 0 2>/dev/null || true
+            if set_prop "${base}/last-image" string "$WALLPAPER"; then
+                applied=$((applied + 1))
+            else
+                had_error=1
+            fi
+            if ! set_prop "${base}/image-style" int 5; then
+                had_error=1
+            fi
+            if ! set_prop "${base}/color-style" int 0; then
+                had_error=1
+            fi
         done
     done < <(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}' || true)
 fi
 
-mkdir -p "$(dirname "$STAMP_FILE")"
-touch "$STAMP_FILE"
+# Só grava o STAMP_FILE se pelo menos uma propriedade foi aplicada sem erros
+if [ "$applied" -gt 0 ] && [ "$had_error" -eq 0 ]; then
+    mkdir -p "$(dirname "$STAMP_FILE")"
+    touch "$STAMP_FILE"
+fi
 exit 0

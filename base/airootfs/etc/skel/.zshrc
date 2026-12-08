@@ -5,19 +5,21 @@ fi
 
 # Oh My Zsh
 export ZSH="/usr/share/oh-my-zsh"
+export FZF_BASE="/usr/share/fzf"
 DISABLE_MAGIC_FUNCTIONS="true"
 ENABLE_CORRECTION="true"
 COMPLETION_WAITING_DOTS="true"
 
 plugins=(git fzf extract)
 
-source "$ZSH/oh-my-zsh.sh"
+if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+fi
 
 # History & environment
 setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_SPACE
 export HISTORY_IGNORE="(\&|[bf]g|c|clear|history|exit|q|pwd|* --help)"
-export FZF_BASE=/usr/share/fzf
 
 # Modern CLI direct replacements
 command -v bat >/dev/null 2>&1 && alias cat="bat"
@@ -28,20 +30,34 @@ if command -v zoxide >/dev/null 2>&1; then
   alias cd="z"
 fi
 
-# Useful system aliases
+# Useful system aliases & helpers
 alias c="clear"
 alias make="make -j$(nproc)"
 alias ninja="ninja -j$(nproc)"
 alias update="sudo pacman -Syu"
 alias rmpkg="sudo pacman -Rsn"
 alias cleanch="sudo pacman -Scc"
-alias cleanup='sudo pacman -Rsn $(pacman -Qtdq)'
+cleanup() {
+  local -a orphans
+  orphans=(${(f)"$(pacman -Qtdq 2>/dev/null)"})
+  if (( ${#orphans[@]} == 0 )); then
+    echo "No orphan packages to remove."
+    return 0
+  fi
+  sudo pacman -Rsn "${orphans[@]}"
+}
 
-# Theme & plugins
+# Theme & plugins (zsh-syntax-highlighting must be loaded last)
 [[ -f /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme ]] && source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
-[[ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 [[ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-[[ -f /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh ]] && source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
+if [[ -f /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh ]]; then
+  source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
+  bindkey '^[[A' history-substring-search-up
+  bindkey '^[[B' history-substring-search-down
+  [[ -n "${terminfo[kcuu1]:-}" ]] && bindkey "${terminfo[kcuu1]}" history-substring-search-up
+  [[ -n "${terminfo[kcud1]:-}" ]] && bindkey "${terminfo[kcud1]}" history-substring-search-down
+fi
+[[ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 if [[ -f ~/.p10k.zsh ]]; then

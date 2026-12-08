@@ -1,5 +1,5 @@
 # Profile-specific chroot hook for KDE Plasma
-enable_openrc_services ananicy-cpp scx_loader sddm
+enable_openrc_services ananicy-cpp scx_loader sddm ufw
 
 echo "==> Configurando wallpaper padrão no tema Breeze do SDDM..."
 if [ -d /usr/share/sddm/themes/breeze ]; then

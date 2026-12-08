@@ -7,13 +7,16 @@ setopt HIST_IGNORE_SPACE
 setopt SHARE_HISTORY
 setopt AUTO_CD
 export HISTORY_IGNORE="(\&|[bf]g|c|clear|history|exit|q|pwd|* --help)"
-export FZF_BASE=/usr/share/fzf
 
 mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}"
 autoload -Uz compinit
 compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zcompdump"
 
 PROMPT='%F{cyan}%n@%m%f %F{blue}%~%f %# '
+
+# fzf key-bindings and completion (native, without oh-my-zsh)
+[[ -f /usr/share/fzf/key-bindings.zsh ]] && source /usr/share/fzf/key-bindings.zsh
+[[ -f /usr/share/fzf/completion.zsh ]] && source /usr/share/fzf/completion.zsh
 
 # Modern CLI direct replacements
 command -v bat >/dev/null 2>&1 && alias cat="bat"
@@ -24,16 +27,30 @@ if command -v zoxide >/dev/null 2>&1; then
   alias cd="z"
 fi
 
-# Useful system aliases
+# Useful system aliases & helpers
 alias c="clear"
 alias make="make -j$(nproc)"
 alias ninja="ninja -j$(nproc)"
 alias update="sudo pacman -Syu"
 alias rmpkg="sudo pacman -Rsn"
 alias cleanch="sudo pacman -Scc"
-alias cleanup='sudo pacman -Rsn $(pacman -Qtdq)'
+cleanup() {
+  local -a orphans
+  orphans=(${(f)"$(pacman -Qtdq 2>/dev/null)"})
+  if (( ${#orphans[@]} == 0 )); then
+    echo "No orphan packages to remove."
+    return 0
+  fi
+  sudo pacman -Rsn "${orphans[@]}"
+}
 
-# Lightweight Zsh plugins
-[[ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# Lightweight Zsh plugins (zsh-syntax-highlighting must be loaded last)
 [[ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-[[ -f /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh ]] && source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
+if [[ -f /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh ]]; then
+  source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
+  bindkey '^[[A' history-substring-search-up
+  bindkey '^[[B' history-substring-search-down
+  [[ -n "${terminfo[kcuu1]:-}" ]] && bindkey "${terminfo[kcuu1]}" history-substring-search-up
+  [[ -n "${terminfo[kcud1]:-}" ]] && bindkey "${terminfo[kcud1]}" history-substring-search-down
+fi
+[[ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

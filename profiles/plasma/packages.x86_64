@@ -24,6 +24,8 @@ powerdevil
 polkit-kde-agent
 plasma-systemmonitor
 plasma-firewall
+ufw
+ufw-openrc
 plasma-disks
 kinfocenter
 breeze

@@ -17,6 +17,6 @@ file_permissions=(
   ["/etc/gshadow"]="0:0:400"
   ["/etc/sudoers"]="0:0:440"
   ["/etc/init.d/lsd-pacman-init"]="0:0:755"
-  ["/etc/NetworkManager/system-connections/"]="0:0:700"
+  ["/etc/NetworkManager/system-connections"]="0:0:700"
   ["/etc/NetworkManager/system-connections/ethernet.nmconnection"]="0:0:600"
 )

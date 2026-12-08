@@ -50,19 +50,15 @@ run_hook() {
             return 0
         fi
 
-        # Collect candidate block devices currently present
-        candidate_devs=""
-        if [ -d /dev/disk/by-uuid ]; then
-            for d in /dev/disk/by-uuid/*; do
-                [ -e "$d" ] && candidate_devs="$candidate_devs $d"
-            done
-        fi
-        for d in /dev/sd[a-z][0-9]* /dev/nvme[0-9]*n[0-9]*p[0-9]* /dev/vd[a-z][0-9]* /dev/mmcblk[0-9]*p[0-9]* /dev/sr[0-9]*; do
-            [ -b "$d" ] && candidate_devs="$candidate_devs $d"
-        done
-
-        # Scan only newly discovered devices
-        for dev in $candidate_devs; do
+        # Scan only newly discovered block devices (avoid word-splitting via direct globs)
+        for dev in \
+            /dev/disk/by-uuid/* \
+            /dev/sd[a-z][0-9]* \
+            /dev/nvme[0-9]*n[0-9]*p[0-9]* \
+            /dev/vd[a-z][0-9]* \
+            /dev/mmcblk[0-9]*p[0-9]* \
+            /dev/sr[0-9]*; do
+            [ -e "$dev" ] || continue
             real_dev=$(readlink -f "$dev" 2>/dev/null || echo "$dev")
             [ -b "$real_dev" ] || continue
 
@@ -88,12 +84,51 @@ run_hook() {
 
             umount /run/archiso/iso_storage 2>/dev/null
 
-            # Attempt to mount read-only (with explicit fs fallbacks for initramfs environments)
-            if mount -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
-               mount -t exfat -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
-               mount -t ntfs3 -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
-               mount -t vfat -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
-               mount -t ext4 -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null; then
+            # Attempt strictly read-only mount without journal replay (noload/norecovery)
+            # so dirty/hibernated host filesystems are never written to during live boot.
+            dev_fstype=$(blkid -s TYPE -o value "$real_dev" 2>/dev/null)
+            mounted=0
+            case "$dev_fstype" in
+                swap|crypto_LUKS|LVM2_member|linux_raid_member|squashfs|BitLocker|zfs_member)
+                    continue
+                    ;;
+                ext3|ext4)
+                    mount -t "$dev_fstype" -o ro,noload "$real_dev" /run/archiso/iso_storage 2>/dev/null && mounted=1
+                    ;;
+                ext2|exfat|vfat|msdos|ntfs3|iso9660|udf)
+                    mount -t "$dev_fstype" -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null && mounted=1
+                    ;;
+                ntfs)
+                    mount -t ntfs3 -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null && mounted=1
+                    ;;
+                xfs)
+                    mount -t xfs -o ro,norecovery "$real_dev" /run/archiso/iso_storage 2>/dev/null && mounted=1
+                    ;;
+                btrfs)
+                    if mount -t btrfs -o ro,rescue=nologreplay "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
+                       mount -t btrfs -o ro,norecovery "$real_dev" /run/archiso/iso_storage 2>/dev/null; then
+                        mounted=1
+                    fi
+                    ;;
+                "")
+                    if mount -t exfat -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
+                       mount -t ntfs3 -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
+                       mount -t vfat -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
+                       mount -t ext4 -o ro,noload "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
+                       mount -t xfs -o ro,norecovery "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
+                       mount -t btrfs -o ro,rescue=nologreplay "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
+                       mount -t btrfs -o ro,norecovery "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
+                       mount -t iso9660 -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null || \
+                       mount -t udf -o ro "$real_dev" /run/archiso/iso_storage 2>/dev/null; then
+                        mounted=1
+                    fi
+                    ;;
+                *)
+                    continue
+                    ;;
+            esac
+
+            if [ "$mounted" -eq 1 ]; then
 
                 # Look for ISO files up to 2 directories deep
                 for isofile in \
