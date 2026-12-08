@@ -64,11 +64,6 @@ rm -f /etc/artix-release
 echo "==> Removendo atalhos padrão do Calamares Artix (mantendo apenas o do LSD_OS)..."
 rm -f /usr/share/applications/calamares.desktop /usr/share/applications/calamares-config-switcher.desktop
 
-echo "==> Preservando qt6-wayland e xcb-util-cursor no pós-instalação do Calamares (essenciais para o KDE Plasma)..."
-if [ -f /usr/bin/lsd-finalize-install ]; then
-    sed -i -E '/^[[:space:]]*(qt6-wayland|xcb-util-cursor)[[:space:]]*$/d' /usr/bin/lsd-finalize-install
-fi
-
 echo "==> Habilitando serviços essenciais do OpenRC..."
 enable_openrc_services dbus NetworkManager bluetoothd chrony cronie metalog zramen earlyoom ananicy-cpp scx_loader sddm power-profiles-daemon
 
