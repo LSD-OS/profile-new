@@ -8,7 +8,6 @@ dbus-openrc
 udev
 sudo
 bash
-dash
 zsh
 zsh-syntax-highlighting
 zsh-autosuggestions
@@ -99,7 +98,6 @@ pipewire-alsa
 realtime-privileges
 rtkit
 calamares
-calamares-extensions
 qt6-wayland
 xcb-util-cursor
 lsd-calamares-config
