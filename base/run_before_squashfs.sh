@@ -37,7 +37,7 @@ enable_openrc_services() {
 
 echo "==> Limpando keyring do pacman para geração única no boot live/instalação..."
 rm -rf /etc/pacman.d/gnupg
-enable_openrc_services pacman-init
+enable_openrc_services lsd-pacman-init
 
 echo "==> Gerando machine-id..."
 rm -f /etc/machine-id && dbus-uuidgen --ensure=/etc/machine-id

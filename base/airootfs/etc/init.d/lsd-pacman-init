@@ -1,0 +1,32 @@
+#!/sbin/openrc-run
+# Copyright 2026 LSD_OS
+# Distributed under the terms of the GNU General Public License v3
+
+description="Initialize pacman keyring on LSD_OS LiveISO"
+
+depend() {
+    need localmount
+    after bootmisc
+}
+
+start() {
+    if [ -f /etc/pacman.d/gnupg/.lsd-populated ] && [ -s /etc/pacman.d/gnupg/trustdb.gpg ]; then
+        return 0
+    fi
+
+    ebegin "Initializing pacman keyring"
+    rm -rf /etc/pacman.d/gnupg
+    mkdir -p /etc/pacman.d/gnupg
+    chmod 700 /etc/pacman.d/gnupg
+
+    local rc=0
+    if pacman-key --init >/dev/null 2>&1 \
+        && pacman-key --populate artix archlinux chaotic lsd >/dev/null 2>&1; then
+        touch /etc/pacman.d/gnupg/.lsd-populated
+    else
+        rc=1
+    fi
+
+    gpgconf --homedir /etc/pacman.d/gnupg --kill all >/dev/null 2>&1 || true
+    eend "$rc"
+}

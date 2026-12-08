@@ -44,6 +44,7 @@ btrfs-progs
 xfsprogs
 squashfs-tools
 limine
+efibootmgr
 chwd
 artix-keyring
 artix-mirrorlist
@@ -97,9 +98,9 @@ pipewire-pulse
 pipewire-alsa
 realtime-privileges
 rtkit
-artix-live-openrc
 calamares
 calamares-extensions
+qt6-wayland
 xcb-util-cursor
 lsd-calamares-config
 virtualbox-guest-utils
