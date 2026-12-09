@@ -1,17 +1,12 @@
 # Profile-specific chroot hook for COSMIC
 enable_openrc_services ananicy-cpp scx_loader cosmic-greeter cosmic-greeter-daemon
 
-echo "==> Desativando cosmic-initial-setup..."
-rm -f /etc/xdg/autostart/com.system76.CosmicInitialSetup.desktop
-cat << 'INIT_SETUP_EOF' > /etc/xdg/autostart/com.system76.CosmicInitialSetup.desktop
-[Desktop Entry]
-Type=Application
-Name=COSMIC Initial Setup
-Exec=true
-Hidden=true
-NoDisplay=true
-OnlyShowIn=COSMIC
-INIT_SETUP_EOF
+echo "==> Desativando cosmic-initial-setup para liveuser via override XDG em ~/.config/autostart..."
+if [ -f /etc/skel/.config/autostart/com.system76.CosmicInitialSetup.desktop ]; then
+    install -d -m 0755 /home/liveuser/.config/autostart
+    install -m 0644 /etc/skel/.config/autostart/com.system76.CosmicInitialSetup.desktop \
+        /home/liveuser/.config/autostart/com.system76.CosmicInitialSetup.desktop
+fi
 
 echo "==> Configurando grupos do usuário cosmic-greeter..."
 for grp in video input seat; do
