@@ -1,6 +1,7 @@
 # Common base packages shared by all LSD_OS ISO profiles
 lsb-release
 base
+lsd-core
 openrc
 elogind
 elogind-openrc
