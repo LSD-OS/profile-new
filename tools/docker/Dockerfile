@@ -10,9 +10,7 @@ RUN pacman -Syu --noconfirm \
         erofs-utils \
         mtools \
         libisoburn \
-        limine \
-        git \
-        pv && \
+        limine && \
     rm -rf /var/cache/pacman/pkg/*
 
 # Inicializa o keyring do builder e popula as chaves (archlinux, artix, chaotic, lsd)

@@ -9,7 +9,3 @@ background=/usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.
 type=image
 SDDM_BREEZE_EOF
 fi
-
-if [ -f /etc/skel/.config/kscreenlockerrc ]; then
-    cp -f /etc/skel/.config/kscreenlockerrc /home/liveuser/.config/kscreenlockerrc 2>/dev/null || true
-fi

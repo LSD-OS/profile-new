@@ -93,7 +93,6 @@ for grp in users adm lp power video render input seat network storage wheel audi
 done
 
 mkdir -p /home/liveuser/.config
-cp -f /etc/skel/.zshrc /home/liveuser/.zshrc 2>/dev/null || true
 
 if [ -f /tmp/profile_hook.sh ]; then
     echo "==> Executando hook específico do perfil..."
