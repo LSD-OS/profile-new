@@ -14,15 +14,21 @@ PROFILE="${1#profiles/}"
 PROFILE="${PROFILE%/}"
 STAGE_DIR="$2"
 
-BASE_DIR="${REPO_ROOT}/base"
-PROFILE_DIR="${REPO_ROOT}/profiles/${PROFILE}"
+if [[ -z "${PROFILE}" ]] || [[ ! "${PROFILE}" =~ ^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$ ]] || [[ "${PROFILE}" == *".."* ]]; then
+    echo "::error:: Nome de perfil inválido: '${1}'" >&2
+    exit 1
+fi
+
+BASE_DIR="$(realpath -- "${REPO_ROOT}/base")"
+PROFILES_ROOT="$(realpath -- "${REPO_ROOT}/profiles")"
+PROFILE_DIR="$(realpath -m -- "${PROFILES_ROOT}/${PROFILE}")"
 
 if [[ ! -d "${BASE_DIR}" ]]; then
     echo "::error:: Diretório base não encontrado em ${BASE_DIR}" >&2
     exit 1
 fi
 
-if [[ ! -d "${PROFILE_DIR}" ]] || [[ ! -f "${PROFILE_DIR}/profiledef.sh" ]]; then
+if [[ "${PROFILE_DIR}" != "${PROFILES_ROOT}/"* ]] || [[ ! -d "${PROFILE_DIR}" ]] || [[ ! -f "${PROFILE_DIR}/profiledef.sh" ]]; then
     echo "::error:: Perfil '${PROFILE}' não encontrado em ${PROFILE_DIR}" >&2
     echo "Perfis disponíveis:" >&2
     for d in "${REPO_ROOT}"/profiles/*/ "${REPO_ROOT}"/profiles/experimental/*/; do
@@ -31,8 +37,32 @@ if [[ ! -d "${PROFILE_DIR}" ]] || [[ ! -f "${PROFILE_DIR}/profiledef.sh" ]]; the
     exit 1
 fi
 
-rm -rf "${STAGE_DIR}"
-mkdir -p "${STAGE_DIR}"
+if [[ -z "${STAGE_DIR}" ]]; then
+    echo "::error:: STAGE_DIR não pode ser vazio" >&2
+    exit 1
+fi
+
+STAGE_DIR="$(realpath -m -- "${STAGE_DIR}")"
+case "${STAGE_DIR}" in
+    /|/bin|/boot|/dev|/etc|/home|/lib|/lib64|/mnt|/opt|/proc|/root|/run|/sbin|/srv|/sys|/tmp|/usr|/var)
+        echo "::error:: STAGE_DIR inseguro: '${STAGE_DIR}'" >&2
+        exit 1
+        ;;
+esac
+if [[ -n "${HOME:-}" ]] && [[ "${STAGE_DIR}" == "$(realpath -m -- "${HOME}")" ]]; then
+    echo "::error:: STAGE_DIR não pode ser \$HOME ('${STAGE_DIR}')" >&2
+    exit 1
+fi
+if [[ "${REPO_ROOT}/" == "${STAGE_DIR}/"* ]] || \
+   [[ "${STAGE_DIR}" == "${BASE_DIR}" ]] || [[ "${STAGE_DIR}" == "${BASE_DIR}/"* ]] || \
+   [[ "${STAGE_DIR}" == "${PROFILES_ROOT}" ]] || [[ "${STAGE_DIR}" == "${PROFILES_ROOT}/"* ]] || \
+   [[ "${STAGE_DIR}" == "${REPO_ROOT}/tools" ]] || [[ "${STAGE_DIR}" == "${REPO_ROOT}/tools/"* ]]; then
+    echo "::error:: STAGE_DIR conflita com o repositório ('${STAGE_DIR}')" >&2
+    exit 1
+fi
+
+rm -rf --one-file-system -- "${STAGE_DIR}"
+mkdir -p -- "${STAGE_DIR}"
 
 # 1. Copy base layer preserving symlinks and permissions
 cp -a "${BASE_DIR}/." "${STAGE_DIR}/"

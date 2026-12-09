@@ -7,13 +7,19 @@ PROFILE="${1:-plasma}"
 PROFILE="${PROFILE#profiles/}"
 PROFILE="${PROFILE%/}"
 
-PROFILE_DIR="${REPO_ROOT}/profiles/${PROFILE}"
+if [[ -z "${PROFILE}" ]] || [[ ! "${PROFILE}" =~ ^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$ ]] || [[ "${PROFILE}" == *".."* ]]; then
+    echo "::error:: Nome de perfil inválido: '${1:-}'" >&2
+    exit 1
+fi
 
-if [ ! -d "${PROFILE_DIR}" ] || [ ! -f "${PROFILE_DIR}/profiledef.sh" ]; then
-    echo "::error:: Perfil '${PROFILE}' não encontrado em ${PROFILE_DIR}"
-    echo "Perfis disponíveis:"
+PROFILES_ROOT="$(realpath -- "${REPO_ROOT}/profiles")"
+PROFILE_DIR="$(realpath -m -- "${PROFILES_ROOT}/${PROFILE}")"
+
+if [[ "${PROFILE_DIR}" != "${PROFILES_ROOT}/"* ]] || [[ ! -d "${PROFILE_DIR}" ]] || [[ ! -f "${PROFILE_DIR}/profiledef.sh" ]]; then
+    echo "::error:: Perfil '${PROFILE}' não encontrado em ${PROFILE_DIR}" >&2
+    echo "Perfis disponíveis:" >&2
     for d in "${REPO_ROOT}"/profiles/*/ "${REPO_ROOT}"/profiles/experimental/*/; do
-        [ -f "${d}profiledef.sh" ] && printf '%s\n' "${d#"${REPO_ROOT}/profiles/"}" | sed 's:/$::'
+        [ -f "${d}profiledef.sh" ] && printf '%s\n' "${d#"${REPO_ROOT}/profiles/"}" | sed 's:/$::' >&2
     done
     exit 1
 fi
@@ -28,7 +34,9 @@ USER_GID="${SUDO_GID:-$(id -g)}"
 mkdir -p "${REPO_ROOT}/out"
 
 echo "==> Compilando profile '${PROFILE}' via container Docker (com cache pacman persistente)..."
-sudo docker run --rm --privileged \
+sudo docker run --rm \
+    --cap-add=SYS_ADMIN \
+    --security-opt apparmor=unconfined \
     -e USER_UID="${USER_UID}" \
     -e USER_GID="${USER_GID}" \
     -e PROFILE="${PROFILE}" \
