@@ -88,7 +88,7 @@ echo "==> Desabilitando agetty na tty1 para evitar disputa com o display manager
 rc-update del agetty.tty1 default 2>/dev/null || rm -f /etc/runlevels/default/agetty.tty1 /etc/runlevels/boot/agetty.tty1 2>/dev/null || true
 
 echo "==> Configurando grupos do usuário liveuser..."
-for grp in users adm lp power video network storage wheel audio realtime sys optical scanner rfkill uucp; do
+for grp in users adm lp power video render input seat network storage wheel audio realtime sys optical scanner rfkill uucp; do
     getent group "$grp" >/dev/null 2>&1 && gpasswd -a liveuser "$grp" 2>/dev/null || true
 done
 

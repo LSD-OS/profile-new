@@ -26,14 +26,14 @@ fi
 
 echo "==> Construindo imagem Docker de build (lsd-builder)..."
 # Contexto restrito apenas à pasta tools/docker (sem enviar o repositório inteiro)
-sudo docker build -t lsd-builder -f "${SCRIPT_DIR}/Dockerfile" "${SCRIPT_DIR}"
+sudo docker build --pull -t lsd-builder -f "${SCRIPT_DIR}/Dockerfile" "${SCRIPT_DIR}"
 
 USER_UID="${SUDO_UID:-$(id -u)}"
 USER_GID="${SUDO_GID:-$(id -g)}"
 
 mkdir -p "${REPO_ROOT}/out"
 
-echo "==> Compilando profile '${PROFILE}' via container Docker (com cache pacman persistente)..."
+echo "==> Compilando profile '${PROFILE}' via container Docker (com cache pacman e volume de trabalho dedicados)..."
 sudo docker run --rm \
     --cap-add=SYS_ADMIN \
     --security-opt apparmor=unconfined \
@@ -42,11 +42,12 @@ sudo docker run --rm \
     -e PROFILE="${PROFILE}" \
     -v "${REPO_ROOT}:/build" \
     -v lsd-pacman-cache:/var/cache/pacman/pkg \
+    -v lsd-build-work:/work \
     -w /build \
     lsd-builder -c '
         set -euo pipefail
-        STAGE_DIR="$(mktemp -d /tmp/lsd-stage.XXXXXX)"
-        WORK_DIR="$(mktemp -d /tmp/lsd-work.XXXXXX)"
+        STAGE_DIR="$(mktemp -d /work/lsd-stage.XXXXXX)"
+        WORK_DIR="$(mktemp -d /work/lsd-work.XXXXXX)"
 
         cleanup() {
             rm -rf "${STAGE_DIR}" "${WORK_DIR}" 2>/dev/null || true

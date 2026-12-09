@@ -87,12 +87,12 @@ fi
     cat "${PROFILE_DIR}/profiledef.sh"
 } > "${STAGE_DIR}/profiledef.sh"
 
-# 4. Merge packages.x86_64 (base + profile extras, deduplicated)
+# 4. Merge packages.x86_64 (base + profile extras, stripping full/inline comments and deduplicating)
 awk '
-    /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
     {
+        sub(/#.*$/, "")
         gsub(/^[[:space:]]+|[[:space:]]+$/, "")
-        if (!seen[$0]++) print $0
+        if ($0 != "" && !seen[$0]++) print $0
     }
 ' "${BASE_DIR}/packages.x86_64" "${PROFILE_DIR}/packages.x86_64" > "${STAGE_DIR}/packages.x86_64"
 
