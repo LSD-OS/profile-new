@@ -16,6 +16,20 @@ user_exists_in_target() {
     fi
 }
 
+target_user_uid_gid() {
+    local uname="$1"
+    if [ -n "$SYSROOT" ]; then
+        awk -F: -v u="$uname" '$1 == u {print $3 ":" $4; exit}' "${SYSROOT}/etc/passwd" 2>/dev/null
+    else
+        local uid gid
+        uid=$(id -u "$uname" 2>/dev/null || true)
+        gid=$(id -g "$uname" 2>/dev/null || true)
+        if [ -n "$uid" ] && [ -n "$gid" ]; then
+            printf '%s:%s\n' "$uid" "$gid"
+        fi
+    fi
+}
+
 XORG_KBD="${SYSROOT}/etc/X11/xorg.conf.d/00-keyboard.conf"
 
 if [ -f "$XORG_KBD" ]; then
@@ -58,9 +72,10 @@ if [ -f "$XORG_KBD" ]; then
             uname=$(basename "$udir")
             if [ "$uname" != "liveuser" ] && user_exists_in_target "$uname"; then
                 write_labwc_env "${udir}/.config/budgie-desktop/labwc/environment"
-                if [ -z "$SYSROOT" ]; then
-                    chown "${uname}:${uname}" "${udir}/.config" 2>/dev/null || true
-                    chown -R "${uname}:${uname}" "${udir}/.config/budgie-desktop" 2>/dev/null || true
+                uid_gid=$(target_user_uid_gid "$uname")
+                if [ -n "$uid_gid" ]; then
+                    chown "$uid_gid" "${udir}/.config" 2>/dev/null || true
+                    chown -R "$uid_gid" "${udir}/.config/budgie-desktop" 2>/dev/null || true
                 fi
             fi
         done
