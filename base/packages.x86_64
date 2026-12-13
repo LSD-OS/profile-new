@@ -14,8 +14,6 @@ zsh-syntax-highlighting
 zsh-autosuggestions
 zsh-history-substring-search
 lsd-settings
-zramen
-zramen-openrc
 earlyoom
 earlyoom-openrc
 pacman-contrib
@@ -76,6 +74,8 @@ flatpak
 lsd-wallpapers
 power-profiles-daemon
 power-profiles-daemon-openrc
+thermald
+thermald-openrc
 dconf
 firefox
 fastfetch

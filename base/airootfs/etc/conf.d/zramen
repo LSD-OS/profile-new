@@ -1,3 +1,0 @@
-# ZRAM configuration for OpenRC (zramen)
-export ZRAM_COMP_ALGORITHM="zstd"
-export ZRAM_SIZE="50"

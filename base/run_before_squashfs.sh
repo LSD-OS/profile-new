@@ -76,7 +76,7 @@ if [ -e /etc/init.d/elogind ]; then
     mkdir -p /etc/runlevels/boot
     rc-update add elogind boot 2>/dev/null || ln -sfv /etc/init.d/elogind /etc/runlevels/boot/elogind
 fi
-enable_openrc_services dbus NetworkManager bluetoothd chrony cronie metalog zramen earlyoom power-profiles-daemon
+enable_openrc_services dbus NetworkManager bluetoothd chrony cronie metalog lsd-zram earlyoom power-profiles-daemon local
 
 echo "==> Configurando rotação enxuta no metalog..."
 if [ -f /etc/metalog.conf ]; then
@@ -84,8 +84,13 @@ if [ -f /etc/metalog.conf ]; then
     sed -i 's/^#\?maxfiles\s*=.*/maxfiles = 3/' /etc/metalog.conf
 fi
 
-echo "==> Configurando rc_parallel no OpenRC e MAKEFLAGS no makepkg.conf..."
+echo "==> Configurando rc_parallel e cgroups v2 (unified) no OpenRC e MAKEFLAGS no makepkg.conf..."
 sed -i 's/^#\?rc_parallel=.*/rc_parallel="YES"/' /etc/rc.conf
+if grep -qE '^#?rc_cgroup_mode=' /etc/rc.conf; then
+    sed -i 's/^#\?rc_cgroup_mode=.*/rc_cgroup_mode="unified"/' /etc/rc.conf
+else
+    printf '\nrc_cgroup_mode="unified"\n' >> /etc/rc.conf
+fi
 sed -i 's/^#\?MAKEFLAGS=.*/MAKEFLAGS="-j$(nproc)"/' /etc/makepkg.conf
 
 echo "==> Desabilitando agetty na tty1 para evitar disputa com o display manager..."
