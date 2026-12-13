@@ -60,6 +60,8 @@ if [ -f "$XORG_KBD" ]; then
             target_dir=$(dirname "$target")
             mkdir -p "$target_dir"
             tmp_file=$(mktemp "${target_dir}/.kxkbrc.tmp.XXXXXX")
+            _ACTIVE_TMP_FILE="$tmp_file"
+            trap 'rm -f -- "${_ACTIVE_TMP_FILE:-}"' EXIT
 
             if [ -f "$target" ]; then
                 awk \
@@ -139,6 +141,8 @@ if [ -f "$XORG_KBD" ]; then
 
             chmod 0644 "$tmp_file"
             mv -f "$tmp_file" "$target"
+            _ACTIVE_TMP_FILE=""
+            trap - EXIT
         }
 
         write_kxkbrc "${SYSROOT}/etc/skel/.config/kxkbrc"

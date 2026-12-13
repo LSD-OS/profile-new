@@ -37,6 +37,8 @@ echo "==> Compilando profile '${PROFILE}' via container Docker (com cache pacman
 sudo docker run --rm \
     --cap-add=SYS_ADMIN \
     --security-opt apparmor=unconfined \
+    --security-opt seccomp=unconfined \
+    --security-opt label=disable \
     -e USER_UID="${USER_UID}" \
     -e USER_GID="${USER_GID}" \
     -e PROFILE="${PROFILE}" \
@@ -50,10 +52,13 @@ sudo docker run --rm \
         WORK_DIR="$(mktemp -d /work/lsd-work.XXXXXX)"
 
         cleanup() {
-            rm -rf "${STAGE_DIR}" "${WORK_DIR}" 2>/dev/null || true
+            findmnt -Rno TARGET "${WORK_DIR}" 2>/dev/null | tac | xargs -r -d "\n" umount -l -- 2>/dev/null || true
+            rm -rf --one-file-system -- "${STAGE_DIR}" "${WORK_DIR}" 2>/dev/null || true
             chown -R "${USER_UID}:${USER_GID}" /build/out 2>/dev/null || true
         }
         trap cleanup EXIT
+        trap "exit 130" INT
+        trap "exit 143" TERM
 
         echo "==> Fazendo merge de base/ + profiles/${PROFILE}/ em ${STAGE_DIR}..."
         /build/tools/stage_profile.sh "${PROFILE}" "${STAGE_DIR}"

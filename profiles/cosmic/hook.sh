@@ -2,7 +2,7 @@
 enable_openrc_services ananicy-cpp scx_loader cosmic-greeter cosmic-greeter-daemon
 
 echo "==> Configurando grupos do usuário cosmic-greeter..."
-for grp in video input seat; do
+for grp in video render input seat; do
     getent group "$grp" >/dev/null 2>&1 && gpasswd -a cosmic-greeter "$grp" 2>/dev/null || true
 done
 

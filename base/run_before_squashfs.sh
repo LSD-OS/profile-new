@@ -72,6 +72,10 @@ echo "==> Removendo atalhos padrão do Calamares Artix (mantendo apenas o do LSD
 rm -f /usr/share/applications/calamares.desktop /usr/share/applications/calamares-config-switcher.desktop
 
 echo "==> Habilitando serviços essenciais do OpenRC..."
+if [ -e /etc/init.d/elogind ]; then
+    mkdir -p /etc/runlevels/boot
+    rc-update add elogind boot 2>/dev/null || ln -sfv /etc/init.d/elogind /etc/runlevels/boot/elogind
+fi
 enable_openrc_services dbus NetworkManager bluetoothd chrony cronie metalog zramen earlyoom power-profiles-daemon
 
 echo "==> Configurando rotação enxuta no metalog..."
