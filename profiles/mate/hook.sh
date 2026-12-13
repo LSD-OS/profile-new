@@ -1,4 +1,4 @@
-# Profile-specific chroot hook for MATE (experimental legacy profile)
+# Profile-specific chroot hook for MATE (legacy profile)
 
 enable_openrc_services lightdm
 

@@ -1,4 +1,4 @@
-# Profile-specific packages for experimental/mate
+# Profile-specific packages for mate
 xorg-server
 xorg-xinit
 xorg-xhost

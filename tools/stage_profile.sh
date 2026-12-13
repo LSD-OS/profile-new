@@ -31,7 +31,7 @@ fi
 if [[ "${PROFILE_DIR}" != "${PROFILES_ROOT}/"* ]] || [[ ! -d "${PROFILE_DIR}" ]] || [[ ! -f "${PROFILE_DIR}/profiledef.sh" ]]; then
     echo "::error:: Perfil '${PROFILE}' não encontrado em ${PROFILE_DIR}" >&2
     echo "Perfis disponíveis:" >&2
-    for d in "${REPO_ROOT}"/profiles/*/ "${REPO_ROOT}"/profiles/experimental/*/; do
+    for d in "${REPO_ROOT}"/profiles/*/; do
         [[ -f "${d}profiledef.sh" ]] && printf '  %s\n' "${d#"${REPO_ROOT}/profiles/"}" | sed 's:/$::' >&2
     done
     exit 1

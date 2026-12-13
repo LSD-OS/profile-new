@@ -17,7 +17,7 @@ Durante o build, `tools/stage_profile.sh` combina `base/` + `profiles/<perfil>/`
 |---|---|---|---|---|---|
 | `plasma` *(padrão)* | KDE Plasma | SDDM | Wayland (`startplasma-wayland`) | `linux-cachyos` + `linux-cachyos-lts` | Principal |
 | `cosmic` | COSMIC | `cosmic-greeter` (`greetd`) | Wayland (`start-cosmic`) | `linux-cachyos` + `linux-cachyos-lts` | Principal |
-| `experimental/mate` | MATE *(legado/enxuto)* | LightDM | X11 (`mate-session`) | `linux-cachyos-lts` | Experimental |
+| `mate` | MATE *(legado/enxuto)* | LightDM | X11 (`mate-session`) | `linux-cachyos-lts` | Legado |
 
 ## Pré-requisitos
 
@@ -35,7 +35,7 @@ A partir da raiz deste repositório:
 # Ou informe explicitamente o perfil desejado:
 ./build.sh plasma
 ./build.sh cosmic
-./build.sh experimental/mate
+./build.sh mate
 ```
 
 ### O que o build faz automaticamente
@@ -67,8 +67,7 @@ profile-new/
 ├── profiles/                    # Camadas específicas por Desktop Environment
 │   ├── plasma/
 │   ├── cosmic/
-│   └── experimental/
-│       └── mate/
+│   └── mate/
 └── tools/
     ├── mkarchiso                # mkarchiso adaptado com bootmode uefi.limine (UEFI + BIOS)
     ├── stage_profile.sh         # Mescla base/ + profiles/<perfil>/ em um staging dir
