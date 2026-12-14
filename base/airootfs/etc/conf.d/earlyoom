@@ -1,4 +1,3 @@
 # LSD_OS earlyoom configuration (protects init, display compositors, PipeWire and SSH; prefers killing browser tabs/compilers)
-# Note: Artix earlyoom-openrc passes command_args=$EARLYOOM_ARGS via OpenRC word-splitting
-# (no shell quote parsing), so regexes must not contain literal quotes or spaces.
-EARLYOOM_ARGS="-r 0 -m 5 -s 10 --avoid (^|/)(init|openrc|Xorg|Xwayland|kwin_wayland|cosmic-comp|marco|pipewire|sshd)$ --prefer (^|/)(Web.Content|Isolated.Web.Co|chromium|chrome|cc1|cc1plus|rustc|ld)$"
+# Note: OpenRC supervise-daemon.sh passes command_args through eval, so regexes must be single-quoted.
+EARLYOOM_ARGS="-r 0 -m 5 -s 10 --avoid '(^|/)(init|openrc|Xorg|Xwayland|kwin_wayland|cosmic-comp|marco|pipewire|sshd)$' --prefer '(^|/)(Web.Content|Isolated.Web.Co|chromium|chrome|cc1|cc1plus|rustc|ld)$'"
