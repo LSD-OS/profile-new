@@ -9,3 +9,15 @@ background=/usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.
 type=image
 SDDM_BREEZE_EOF
 fi
+
+echo "==> Desabilitando bloqueio automático de tela apenas na sessão Live..."
+mkdir -p /home/liveuser/.config
+cat > /home/liveuser/.config/kscreenlockerrc << 'PLASMA_LOCK_EOF'
+[Daemon]
+Autolock=false
+LockOnResume=false
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.jpg
+PreviewImage=file:///usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.jpg
+PLASMA_LOCK_EOF
