@@ -18,4 +18,14 @@ cat > /home/liveuser/.config/autostart/mate-screensaver.desktop << 'MATE_SS_EOF'
 Type=Application
 Name=Screensaver
 Hidden=true
+X-MATE-Autostart-enabled=false
 MATE_SS_EOF
+
+cat > /home/liveuser/.config/autostart/lsd-live-no-lock.desktop << 'MATE_NOLOCK_EOF'
+[Desktop Entry]
+Type=Application
+Name=Disable Live Screen Lock
+Exec=/bin/sh -c 'gsettings set org.mate.screensaver lock-enabled false; gsettings set org.mate.screensaver idle-activation-enabled false; gsettings set org.mate.power-manager sleep-display-ac 0; gsettings set org.mate.power-manager sleep-display-battery 0'
+OnlyShowIn=MATE;
+X-MATE-Autostart-enabled=true
+MATE_NOLOCK_EOF
