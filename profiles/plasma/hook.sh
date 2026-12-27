@@ -5,7 +5,7 @@ echo "==> Configurando wallpaper padrão no tema Breeze do SDDM..."
 if [ -d /usr/share/sddm/themes/breeze ]; then
     cat > /usr/share/sddm/themes/breeze/theme.conf.user << 'SDDM_BREEZE_EOF'
 [General]
-background=/usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.jpg
+background=/usr/share/backgrounds/default.jpg
 type=image
 SDDM_BREEZE_EOF
 fi
@@ -18,6 +18,6 @@ Autolock=false
 LockOnResume=false
 
 [Greeter][Wallpaper][org.kde.image][General]
-Image=file:///usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.jpg
-PreviewImage=file:///usr/share/backgrounds/lsd-wallpapers/urban/white-concrete-buildings.jpg
+Image=file:///usr/share/backgrounds/default.jpg
+PreviewImage=file:///usr/share/backgrounds/default.jpg
 PLASMA_LOCK_EOF
